@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CryptoSense</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@600;800&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      width: 280px;
+      background: #0a0d12;
+      color: #c8d8e8;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+    }
+
+    .header {
+      background: #0f1319;
+      padding: 14px 16px;
+      border-bottom: 1px solid #1e2530;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-dot {
+      width: 8px; height: 8px;
+      background: #00d4a1;
+      border-radius: 50%;
+      animation: pulse 2s infinite;
+      flex-shrink: 0;
+    }
+
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 0 0 rgba(0,212,161,0.4); }
+      50% { box-shadow: 0 0 0 5px rgba(0,212,161,0); }
+    }
+
+    .logo-text {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 15px;
+      color: #00d4a1;
+      letter-spacing: 0.05em;
+    }
+
+    .status-pill {
+      margin-left: auto;
+      font-size: 9px;
+      padding: 3px 8px;
+      border-radius: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+    }
+
+    .status-pill.connected { background: rgba(0,229,160,0.15); color: #00e5a0; }
+    .status-pill.disconnected { background: rgba(255,61,90,0.15); color: #ff3d5a; }
+
+    .body { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+
+    label {
+      display: block;
+      color: #5a7080;
+      font-size: 9px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      background: #0f1319;
+      border: 1px solid #1e2530;
+      color: #c8d8e8;
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-family: 'Space Mono', monospace;
+      font-size: 11px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    input:focus, select:focus { border-color: #00d4a1; }
+
+    select option { background: #0f1319; }
+
+    .btn-connect {
+      width: 100%;
+      background: linear-gradient(135deg, #00d4a1, #0094ff);
+      border: none;
+      color: #0a0d12;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      padding: 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      letter-spacing: 0.05em;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    .btn-connect:hover { opacity: 0.9; transform: translateY(-1px); }
+    .btn-connect:active { transform: translateY(0); }
+
+    .divider {
+      border: none;
+      border-top: 1px solid #1e2530;
+    }
+
+    .quick-pairs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 5px;
+    }
+
+    .pair-btn {
+      background: #0f1319;
+      border: 1px solid #1e2530;
+      color: #5a7080;
+      padding: 5px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-family: 'Space Mono', monospace;
+      font-size: 9px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.2s;
+    }
+
+    .pair-btn:hover, .pair-btn.active {
+      border-color: #00d4a1;
+      color: #00d4a1;
+      background: rgba(0,212,161,0.07);
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(30,37,48,0.5);
+      font-size: 10px;
+    }
+
+    .info-row:last-child { border-bottom: none; }
+    .info-label { color: #5a7080; }
+    .info-value { font-weight: 700; }
+    .info-value.bull { color: #00e5a0; }
+    .info-value.bear { color: #ff3d5a; }
+
+    .footer {
+      padding: 10px 16px;
+      border-top: 1px solid #1e2530;
+      text-align: center;
+      font-size: 9px;
+      color: #2a3540;
+    }
+
+    .signal-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 20px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      margin-bottom: 4px;
+    }
+
+    .signal-badge.strong_buy  { background: rgba(0,229,160,0.15); color: #00e5a0; }
+    .signal-badge.buy         { background: rgba(0,229,160,0.1); color: #00e5a0; }
+    .signal-badge.neutral     { background: rgba(136,153,170,0.1); color: #8899aa; }
+    .signal-badge.sell        { background: rgba(255,61,90,0.1); color: #ff3d5a; }
+    .signal-badge.strong_sell { background: rgba(255,61,90,0.15); color: #ff3d5a; }
+
+    .snapshot-section {
+      background: #0f1319;
+      border: 1px solid #1e2530;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .snapshot-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 9px;
+      color: #5a7080;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .snapshot-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: #1e2530;
+    }
+
+    .price-display {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 20px;
+      color: #c8d8e8;
+      line-height: 1;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo-dot"></div>
+  <span class="logo-text">CryptoSense</span>
+  <span class="status-pill disconnected" id="status-pill">OFFLINE</span>
+</div>
+
+<div class="body">
+
+  <!-- Quick Pairs -->
+  <div>
+    <label>Par rápido</label>
+    <div class="quick-pairs">
+      <button class="pair-btn active" data-pair="BTCUSDT">BTC</button>
+      <button class="pair-btn" data-pair="ETHUSDT">ETH</button>
+      <button class="pair-btn" data-pair="SOLUSDT">SOL</button>
+      <button class="pair-btn" data-pair="BNBUSDT">BNB</button>
+      <button class="pair-btn" data-pair="XRPUSDT">XRP</button>
+      <button class="pair-btn" data-pair="ADAUSDT">ADA</button>
+    </div>
+  </div>
+
+  <!-- Symbol input -->
+  <div>
+    <label>Símbolo personalizado</label>
+    <input type="text" id="symbol-input" placeholder="Ej: DOGEUSDT" value="BTCUSDT" maxlength="20">
+  </div>
+
+  <!-- Timeframe -->
+  <div>
+    <label>Timeframe</label>
+    <select id="interval-select">
+      <option value="1m">1 minuto</option>
+      <option value="5m">5 minutos</option>
+      <option value="15m" selected>15 minutos</option>
+      <option value="30m">30 minutos</option>
+      <option value="1h">1 hora</option>
+      <option value="4h">4 horas</option>
+      <option value="1d">1 día</option>
+    </select>
+  </div>
+
+  <button class="btn-connect" id="btn-connect">⚡ CONECTAR</button>
+
+  <hr class="divider">
+
+  <!-- Snapshot del último análisis -->
+  <div class="snapshot-section" id="snapshot" style="display:none">
+    <div class="snapshot-title">Último análisis</div>
+    <div id="snap-signal" style="text-align:center;margin-bottom:8px"></div>
+    <div class="price-display" id="snap-price">—</div>
+    <div id="snap-change" style="font-size:10px;margin-bottom:8px"></div>
+    <div id="snap-indicators"></div>
+  </div>
+
+</div>
+
+<div class="footer">CryptoSense v1.0 · Datos: Binance API</div>
+
+<script src="popup.js"></script>
+</body>
+</html>

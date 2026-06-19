@@ -1,0 +1,573 @@
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap');
+
+:root {
+  --cs-bg:          #0a0d12;
+  --cs-bg2:         #0f1319;
+  --cs-bg3:         #141920;
+  --cs-border:      #1e2530;
+  --cs-accent:      #00d4a1;
+  --cs-accent2:     #0094ff;
+  --cs-bull:        #00e5a0;
+  --cs-bear:        #ff3d5a;
+  --cs-warn:        #ffb830;
+  --cs-neutral:     #8899aa;
+  --cs-text:        #c8d8e8;
+  --cs-text2:       #5a7080;
+  --cs-glow:        0 0 20px rgba(0,212,161,0.15);
+  --cs-glow-bull:   0 0 12px rgba(0,229,160,0.3);
+  --cs-glow-bear:   0 0 12px rgba(255,61,90,0.3);
+  --cs-panel-w:     340px;
+}
+
+/* ── Panel Principal ── */
+#cryptosense-panel {
+  position: fixed;
+  top: 60px;
+  right: 16px;
+  width: var(--cs-panel-w);
+  max-height: calc(100vh - 76px);
+  background: var(--cs-bg);
+  border: 1px solid var(--cs-border);
+  border-radius: 12px;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px;
+  color: var(--cs-text);
+  z-index: 9999;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.7), var(--cs-glow);
+  transition: box-shadow 0.3s ease;
+  user-select: none;
+}
+
+/* Colapsar oculta body y footer */
+#cryptosense-panel.collapsed .cs-body,
+#cryptosense-panel.collapsed .cs-footer {
+  display: none;
+}
+
+/* ── Header ── */
+.cs-header {
+  background: var(--cs-bg2);
+  border-bottom: 1px solid var(--cs-border);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: move;
+  flex-shrink: 0;
+  min-height: 44px;
+}
+
+.cs-logo {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--cs-accent);
+  letter-spacing: 0.05em;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.cs-logo-dot {
+  width: 7px;
+  height: 7px;
+  background: var(--cs-accent);
+  border-radius: 50%;
+  animation: cs-pulse 2s infinite;
+  flex-shrink: 0;
+}
+
+@keyframes cs-pulse {
+  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(0,212,161,0.4); }
+  50%       { opacity: 0.7; box-shadow: 0 0 0 5px rgba(0,212,161,0); }
+}
+
+.cs-header-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cs-status-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--cs-bear);
+  transition: background 0.3s;
+  flex-shrink: 0;
+}
+
+.cs-status-dot.connected { background: var(--cs-bull); animation: cs-pulse 2s infinite; }
+.cs-status-dot.error     { background: var(--cs-warn); }
+
+.cs-btn-icon {
+  background: none;
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text2);
+  cursor: pointer;
+  border-radius: 5px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  transition: all 0.2s;
+  flex-shrink: 0;
+}
+
+.cs-btn-icon:hover { border-color: var(--cs-accent); color: var(--cs-accent); }
+
+.cs-body {
+  overflow-y: auto;
+  overflow-x: hidden;
+  flex: 1;
+  min-height: 0;           
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Scrollbar minimalista */
+.cs-body::-webkit-scrollbar       { width: 4px; }
+.cs-body::-webkit-scrollbar-track { background: transparent; }
+.cs-body::-webkit-scrollbar-thumb { background: var(--cs-border); border-radius: 2px; }
+.cs-body::-webkit-scrollbar-thumb:hover { background: var(--cs-text2); }
+
+/* ── Price Banner ── */
+.cs-price-banner {
+  background: linear-gradient(135deg, #0d1520, #0a1a14);
+  border: 1px solid var(--cs-border);
+  border-radius: 8px;
+  padding: 12px 14px;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cs-price-banner::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--cs-accent), transparent);
+  opacity: 0.6;
+}
+
+.cs-pair {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 10px;
+  color: var(--cs-text2);
+  letter-spacing: 0.12em;
+  margin-bottom: 3px;
+}
+
+.cs-current-price {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--cs-text);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.cs-change {
+  font-size: 11px;
+  font-weight: 700;
+  margin-top: 3px;
+}
+
+.cs-change.positive { color: var(--cs-bull); }
+.cs-change.negative { color: var(--cs-bear); }
+
+/* ── Signal Card ── */
+.cs-signal-card {
+  border-radius: 8px;
+  padding: 12px 14px;
+  border: 1px solid;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cs-signal-card.strong_buy  { background: rgba(0,229,160,0.08); border-color: rgba(0,229,160,0.4); box-shadow: var(--cs-glow-bull); }
+.cs-signal-card.buy         { background: rgba(0,229,160,0.04); border-color: rgba(0,229,160,0.2); }
+.cs-signal-card.neutral     { background: rgba(136,153,170,0.04); border-color: rgba(136,153,170,0.2); }
+.cs-signal-card.sell        { background: rgba(255,61,90,0.04); border-color: rgba(255,61,90,0.2); }
+.cs-signal-card.strong_sell { background: rgba(255,61,90,0.08); border-color: rgba(255,61,90,0.4); box-shadow: var(--cs-glow-bear); }
+
+.cs-signal-label {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.05em;
+}
+
+.cs-signal-card.strong_buy  .cs-signal-label,
+.cs-signal-card.buy         .cs-signal-label { color: var(--cs-bull); }
+.cs-signal-card.neutral     .cs-signal-label { color: var(--cs-neutral); }
+.cs-signal-card.sell        .cs-signal-label,
+.cs-signal-card.strong_sell .cs-signal-label { color: var(--cs-bear); }
+
+.cs-signal-sub { color: var(--cs-text2); font-size: 10px; margin-top: 3px; }
+
+.cs-signal-score {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.cs-score-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--cs-border);
+  transition: all 0.3s;
+}
+
+.cs-score-dot.bull { background: var(--cs-bull); border-color: var(--cs-bull); }
+.cs-score-dot.bear { background: var(--cs-bear); border-color: var(--cs-bear); }
+
+.cs-section {
+  background: var(--cs-bg2);
+  border: 1px solid var(--cs-border);
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.cs-section-header {
+  padding: 8px 12px;
+  background: var(--cs-bg3);
+  border-bottom: 1px solid var(--cs-border);
+  font-family: 'Syne', sans-serif;
+  font-weight: 600;
+  font-size: 10px;
+  color: var(--cs-text2);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s;
+}
+
+.cs-section-header:hover { color: var(--cs-text); }
+
+.cs-section-header .cs-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--cs-accent2);
+  flex-shrink: 0;
+}
+
+.cs-section-header .cs-chevron {
+  margin-left: auto;
+  font-size: 9px;
+  color: var(--cs-text2);
+  transition: transform 0.25s ease;
+  line-height: 1;
+}
+
+.cs-section.cs-collapsed .cs-chevron {
+  transform: rotate(-90deg);
+}
+
+.cs-section-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 800px;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.25s ease;
+}
+
+.cs-section.cs-collapsed .cs-section-body {
+  max-height: 0;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.cs-section.cs-collapsed .cs-section-header {
+  border-bottom-color: transparent;
+}
+
+/* ── Indicador Row ── */
+.cs-indicator-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 3px 0;
+  border-bottom: 1px solid rgba(30,37,48,0.5);
+  gap: 4px;
+  min-height: 22px;
+}
+
+.cs-indicator-row:last-child { border-bottom: none; }
+
+.cs-ind-name {
+  color: var(--cs-text2);
+  font-size: 10px;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.cs-ind-value {
+  font-weight: 700;
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-ind-badge {
+  font-size: 9px;
+  padding: 2px 5px;
+  border-radius: 3px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin-left: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.cs-ind-badge.bull    { background: rgba(0,229,160,0.15); color: var(--cs-bull); }
+.cs-ind-badge.bear    { background: rgba(255,61,90,0.15); color: var(--cs-bear); }
+.cs-ind-badge.neutral { background: rgba(136,153,170,0.15); color: var(--cs-neutral); }
+
+/* ── RSI Gauge ── */
+.cs-rsi-bar {
+  height: 4px;
+  background: var(--cs-border);
+  border-radius: 2px;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.cs-rsi-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 0.5s ease, background 0.5s ease;
+}
+
+.cs-rsi-zones {
+  display: flex;
+  justify-content: space-between;
+  font-size: 8px;
+  color: var(--cs-text2);
+  margin-top: 2px;
+}
+
+/* ── Volumen Bars ── */
+.cs-vol-split {
+  display: flex;
+  height: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.cs-vol-buy  { background: var(--cs-bull); border-radius: 3px 0 0 3px; transition: width 0.5s; }
+.cs-vol-sell { background: var(--cs-bear); border-radius: 0 3px 3px 0; flex: 1; }
+
+.cs-vol-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  margin-top: 3px;
+  color: var(--cs-text2);
+}
+
+/* ── Soportes y Resistencias ── */
+.cs-sr-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 8px;
+  border-radius: 5px;
+  gap: 6px;
+}
+
+.cs-sr-item.support    { background: rgba(0,229,160,0.06); border-left: 2px solid var(--cs-bull); }
+.cs-sr-item.resistance { background: rgba(255,61,90,0.06); border-left: 2px solid var(--cs-bear); }
+
+.cs-sr-label {
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  flex-shrink: 0;
+  width: 24px;
+}
+
+.cs-sr-item.support    .cs-sr-label { color: var(--cs-bull); }
+.cs-sr-item.resistance .cs-sr-label { color: var(--cs-bear); }
+
+.cs-sr-price {
+  font-weight: 700;
+  font-size: 11px;
+  flex: 1;
+  text-align: right;
+}
+
+.cs-sr-strength {
+  display: flex;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+.cs-sr-pip {
+  width: 4px;
+  height: 8px;
+  border-radius: 2px;
+  background: var(--cs-border);
+}
+
+.cs-sr-item.support    .cs-sr-pip.active { background: var(--cs-bull); }
+.cs-sr-item.resistance .cs-sr-pip.active { background: var(--cs-bear); }
+
+/* ── Señales Lista ── */
+.cs-signal-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 6px 0;
+  border-bottom: 1px solid rgba(30,37,48,0.5);
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+.cs-signal-item:last-child { border-bottom: none; }
+
+.cs-signal-icon { font-size: 13px; flex-shrink: 0; margin-top: 1px; }
+
+.cs-signal-text {
+  flex: 1;
+  color: var(--cs-text);
+  word-break: break-word;
+}
+
+.cs-signal-type {
+  font-size: 8px;
+  font-weight: 700;
+  padding: 2px 5px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  align-self: flex-start;
+  margin-top: 2px;
+}
+
+.cs-signal-type.buy  { background: rgba(0,229,160,0.15); color: var(--cs-bull); }
+.cs-signal-type.sell { background: rgba(255,61,90,0.15); color: var(--cs-bear); }
+
+/* ── Order Book ── */
+.cs-book-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 4px;
+  font-size: 10px;
+  position: relative;
+  border-radius: 3px;
+}
+
+.cs-book-bar {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  opacity: 0.12;
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.cs-book-row.ask .cs-book-bar { background: var(--cs-bear); right: 0; }
+.cs-book-row.bid .cs-book-bar { background: var(--cs-bull); left: 0; }
+
+.cs-book-price { font-weight: 700; flex: 1; position: relative; z-index: 1; }
+.cs-book-row.ask .cs-book-price { color: var(--cs-bear); }
+.cs-book-row.bid .cs-book-price { color: var(--cs-bull); }
+
+.cs-book-qty { color: var(--cs-text2); font-size: 9px; position: relative; z-index: 1; }
+
+/* ── Trade Flow ── */
+.cs-flow-container { margin-top: 4px; }
+
+.cs-flow-bar {
+  height: 8px;
+  border-radius: 4px;
+  display: flex;
+  overflow: hidden;
+}
+
+.cs-flow-buy  { background: var(--cs-bull); border-radius: 4px 0 0 4px; transition: flex 0.5s; }
+.cs-flow-sell { background: var(--cs-bear); border-radius: 0 4px 4px 0; flex: 1; }
+
+.cs-flow-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 9px;
+  margin-top: 3px;
+  color: var(--cs-text2);
+}
+
+/* ── Footer ── */
+.cs-footer {
+  padding: 7px 12px;
+  border-top: 1px solid var(--cs-border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 9px;
+  color: var(--cs-text2);
+  flex-shrink: 0;
+  background: var(--cs-bg2);
+}
+
+.cs-interval-selector { display: flex; gap: 3px; }
+
+.cs-tf-btn {
+  background: none;
+  border: 1px solid var(--cs-border);
+  color: var(--cs-text2);
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 3px 7px;
+  font-size: 9px;
+  font-family: 'Space Mono', monospace;
+  transition: all 0.2s;
+}
+
+.cs-tf-btn:hover,
+.cs-tf-btn.active {
+  border-color: var(--cs-accent);
+  color: var(--cs-accent);
+  background: rgba(0,212,161,0.07);
+}
+
+/* ── Animaciones ── */
+@keyframes cs-slideIn {
+  from { opacity: 0; transform: translateX(20px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+#cryptosense-panel { animation: cs-slideIn 0.4s ease; }
+
+@keyframes cs-flash {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.4; }
+}
+
+.cs-price-flash { animation: cs-flash 0.3s ease; }

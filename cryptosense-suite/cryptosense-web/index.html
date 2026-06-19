@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CryptoSense — Terminal de Análisis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <div class="loading-text">Conectando a Binance...</div>
+</div>
+
+<div class="shell">
+  <div class="topbar">
+    <div class="topbar-logo">
+      <span class="logo-dot"></span>CryptoSense
+    </div>
+    <div class="pair-selector">
+      <button class="pair-btn active" data-pair="BTCUSDT">BTC</button>
+      <button class="pair-btn" data-pair="ETHUSDT">ETH</button>
+      <button class="pair-btn" data-pair="SOLUSDT">SOL</button>
+      <button class="pair-btn" data-pair="BNBUSDT">BNB</button>
+      <button class="pair-btn" data-pair="XRPUSDT">XRP</button>
+      <button class="pair-btn" data-pair="ADAUSDT">ADA</button>
+    </div>
+    <div class="custom-input-wrap">
+      <input type="text" id="custom-symbol" placeholder="DOGEUSDT" maxlength="20" value="BTCUSDT">
+    </div>
+    <div class="tf-selector">
+      <button class="tf-btn" data-tf="1m">1m</button>
+      <button class="tf-btn" data-tf="5m">5m</button>
+      <button class="tf-btn active" data-tf="15m">15m</button>
+      <button class="tf-btn" data-tf="30m">30m</button>
+      <button class="tf-btn" data-tf="1h">1h</button>
+      <button class="tf-btn" data-tf="4h">4h</button>
+      <button class="tf-btn" data-tf="1d">1d</button>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text" style="color:var(--text2)">OFFLINE</span>
+    </div>
+    <button class="connect-btn" id="connect-btn">⚡ CONECTAR</button>
+  </div>
+
+  <div class="sidebar-left">
+    <div class="side-section">
+      <div class="side-title">Precio en vivo</div>
+      <div class="price-pair" id="price-pair">BTC / USDT</div>
+      <div class="price-big" id="price-big">—</div>
+      <div class="price-change" id="price-change">Esperando datos...</div>
+      <div class="price-stats">
+        <div class="pstat"><div class="pstat-label">High 24h</div><div class="pstat-value" id="stat-high">—</div></div>
+        <div class="pstat"><div class="pstat-label">Low 24h</div><div class="pstat-value" id="stat-low">—</div></div>
+        <div class="pstat"><div class="pstat-label">Vol 24h</div><div class="pstat-value" id="stat-vol">—</div></div>
+        <div class="pstat"><div class="pstat-label">Trades</div><div class="pstat-value" id="stat-trades">—</div></div>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-title">Señal algorítmica</div>
+      <div class="signal-main neutral" id="signal-card">
+        <div class="sig-label" id="sig-label">NEUTRAL</div>
+        <div class="sig-sub" id="sig-sub">Esperando datos suficientes...</div>
+        <div class="sig-confidence">
+          <span>Confianza: <span id="sig-conf-pct">0</span>%</span>
+          <div class="conf-bar"><div class="conf-fill bull" id="conf-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+      <div style="margin-top:8px;display:flex;gap:8px">
+        <div style="flex:1;text-align:center;background:rgba(0,229,160,.06);border:1px solid rgba(0,229,160,.15);border-radius:6px;padding:6px">
+          <div style="font-size:8px;color:var(--text3);margin-bottom:2px">COMPRA</div>
+          <div style="font-size:16px;font-weight:700;color:var(--bull)" id="buy-count">0</div>
+        </div>
+        <div style="flex:1;text-align:center;background:rgba(255,61,90,.06);border:1px solid rgba(255,61,90,.15);border-radius:6px;padding:6px">
+          <div style="font-size:8px;color:var(--text3);margin-bottom:2px">VENTA</div>
+          <div style="font-size:16px;font-weight:700;color:var(--bear)" id="sell-count">0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-title">Indicadores técnicos</div>
+      <div class="ind-row">
+        <span class="ind-name">RSI (14)</span>
+        <div style="display:flex;align-items:center">
+          <span class="ind-val" id="rsi-val">—</span>
+          <span class="ind-badge neutral" id="rsi-badge">—</span>
+        </div>
+      </div>
+      <div id="rsi-bar-wrap" style="margin:-4px 0 6px">
+        <div class="rsi-bar"><div class="rsi-fill" id="rsi-fill" style="width:50%;background:var(--text2)"></div></div>
+        <div class="rsi-zones"><span>OS 30</span><span>50</span><span>OB 70</span></div>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">MACD</span>
+        <div style="display:flex;align-items:center">
+          <span class="ind-val" id="macd-val">—</span>
+          <span class="ind-badge neutral" id="macd-badge">—</span>
+        </div>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">MACD Signal</span>
+        <span class="ind-val" id="macd-signal-val" style="color:var(--text2)">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">Histograma</span>
+        <span class="ind-val" id="macd-hist-val">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">Tendencia EMAs</span>
+        <div style="display:flex;align-items:center">
+          <span class="ind-val" id="trend-val">—</span>
+          <span class="ind-badge neutral" id="trend-badge">—</span>
+        </div>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">BB Ancho</span>
+        <span class="ind-val" id="bb-width">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">BB %B</span>
+        <span class="ind-val" id="bb-pct">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">VWAP</span>
+        <span class="ind-val" id="vwap-val">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">ATR (14)</span>
+        <span class="ind-val" id="atr-val">—</span>
+      </div>
+      <div class="ind-row">
+        <span class="ind-name">ATR %</span>
+        <span class="ind-val" id="atr-pct-val">—</span>
+      </div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-title">EMAs</div>
+      <div class="ind-row"><span class="ind-name">EMA 20</span><span class="ind-val" id="ema20">—</span></div>
+      <div class="ind-row"><span class="ind-name">EMA 50</span><span class="ind-val" id="ema50">—</span></div>
+      <div class="ind-row"><span class="ind-name">EMA 200</span><span class="ind-val" id="ema200">—</span></div>
+    </div>
+
+    <div class="side-section">
+      <div class="side-title">Flujo de volumen</div>
+      <div class="ind-row"><span class="ind-name">Ratio vs avg</span><span class="ind-val" id="vol-ratio">—</span></div>
+      <div class="ind-row"><span class="ind-name">Presión</span><span class="ind-val" id="vol-trend">—</span></div>
+      <div class="flow-bar">
+        <div class="flow-buy" id="flow-buy" style="flex:0.5"></div>
+        <div class="flow-sell" id="flow-sell"></div>
+      </div>
+      <div class="flow-labels">
+        <span id="flow-buy-pct">50%</span>
+        <span id="flow-sell-pct">50%</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="main-center">
+    <div class="chart-area">
+      <div class="chart-header">
+        <div class="chart-title" id="chart-title">BTC/USDT — 15m</div>
+        <div class="chart-meta" id="chart-meta">Últimas 100 velas · Cierre</div>
+      </div>
+      <div class="chart-wrap">
+        <div class="chart-container">
+          <canvas id="price-chart" role="img" aria-label="Gráfica de precio histórico"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-label">Score ponderado</div>
+        <div class="metric-value" id="metric-score">—</div>
+        <div class="metric-sub">Rango: -100 a +100</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Volatilidad ATR %</div>
+        <div class="metric-value" id="metric-atr">—</div>
+        <div class="metric-sub" id="metric-atr-status">Calculando...</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Ratio compra/venta</div>
+        <div class="metric-value" id="metric-buyratio">—</div>
+        <div class="metric-sub">Últimas 5 velas</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Confirmación MTF</div>
+        <div class="metric-value" id="metric-mtf">—</div>
+        <div class="metric-sub" id="metric-mtf-tf">TF superior</div>
+      </div>
+    </div>
+
+    <div class="tabs-row">
+      <button class="tab-btn active" data-tab="signals">Señales activas</button>
+      <button class="tab-btn" data-tab="sr">Soportes / Resistencias</button>
+      <button class="tab-btn" data-tab="pnl">Simulador P&L</button>
+      <button class="tab-btn" data-tab="componentes">Componentes</button>
+    </div>
+
+    <div class="tab-content active" id="tab-signals">
+      <div class="signals-list" id="signals-list">
+        <div style="color:var(--text2);font-size:11px;text-align:center;padding:20px">Conecta para ver señales activas</div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-sr">
+      <div class="sr-list" id="sr-list">
+        <div style="color:var(--text2);font-size:11px;text-align:center;padding:20px">Sin datos de soportes/resistencias</div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-pnl">
+      <div class="pnl-wrap">
+        <div style="font-size:10px;color:var(--text2);margin-bottom:4px">Simula tu ganancia o pérdida basándote en el precio actual del mercado.</div>
+        <div class="pnl-row">
+          <div class="pnl-field">
+            <label>Precio de entrada (USDT)</label>
+            <input type="number" id="pnl-entry" placeholder="Ej: 65000" step="any">
+          </div>
+          <div class="pnl-field">
+            <label>Cantidad de monedas</label>
+            <input type="number" id="pnl-qty" placeholder="Ej: 0.5" step="any">
+          </div>
+          <div class="pnl-field">
+            <label>Capital invertido (USDT)</label>
+            <input type="number" id="pnl-capital" placeholder="Ej: 1000" step="any">
+          </div>
+        </div>
+        <div class="pnl-row">
+          <div class="pnl-field">
+            <label>Precio objetivo (take profit)</label>
+            <input type="number" id="pnl-tp" placeholder="Ej: 70000" step="any">
+          </div>
+          <div class="pnl-field">
+            <label>Stop loss</label>
+            <input type="number" id="pnl-sl" placeholder="Ej: 62000" step="any">
+          </div>
+          <button class="pnl-calc-btn" id="pnl-calc-btn">Calcular</button>
+        </div>
+        <div class="pnl-result" id="pnl-result">
+          <div class="pnl-result-grid">
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">P&L actual</div>
+              <div class="pnl-stat-value" id="pnl-current">—</div>
+            </div>
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">P&L en TP</div>
+              <div class="pnl-stat-value profit" id="pnl-at-tp">—</div>
+            </div>
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">P&L en SL</div>
+              <div class="pnl-stat-value loss" id="pnl-at-sl">—</div>
+            </div>
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">% actual</div>
+              <div class="pnl-stat-value neutral" id="pnl-pct">—</div>
+            </div>
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">Ratio R:R</div>
+              <div class="pnl-stat-value neutral" id="pnl-rr">—</div>
+            </div>
+            <div class="pnl-stat">
+              <div class="pnl-stat-label">Precio actual</div>
+              <div class="pnl-stat-value neutral" id="pnl-live-price">—</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="tab-componentes">
+      <div style="display:flex;flex-direction:column;gap:8px" id="components-wrap">
+        <div style="color:var(--text2);font-size:11px;text-align:center;padding:20px">Conecta para ver descomposición del score</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-right">
+    <div class="compact-section">
+      <div class="cs-title">Mercado cripto 24h</div>
+      <div class="heatmap-grid" id="heatmap"></div>
+    </div>
+
+    <div class="compact-section">
+      <div class="cs-title">Order Book</div>
+      <div class="book-wrap" id="book-asks" style="padding-bottom:0"></div>
+      <div class="book-spread" id="book-spread">Spread: —</div>
+      <div class="book-wrap" id="book-bids" style="padding-top:0"></div>
+    </div>
+
+    <div class="compact-section">
+      <div class="cs-title">Multi-Timeframe</div>
+      <div id="mtf-panel" style="display:flex;flex-direction:column;gap:4px">
+        <div style="color:var(--text2);font-size:10px;padding:6px 0">Sin datos MTF</div>
+      </div>
+    </div>
+
+    <div class="compact-section" style="border-bottom:none">
+      <div class="cs-title">Noticias cripto</div>
+    </div>
+    <div class="news-list" id="news-list">
+      <div style="padding:14px;color:var(--text2);font-size:10px;text-align:center">Cargando noticias...</div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
